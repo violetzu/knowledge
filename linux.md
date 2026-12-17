@@ -1,5 +1,6 @@
 # 目錄
 ### [使用者&權限](#使用者&權限)
+### [SSH 金鑰登入](#ssh-金鑰登入)
 ### [修改主機名稱](#修改主機名稱)
 ### [ssh 改 port](#ssh-改-port)
 
@@ -24,6 +25,15 @@ sudo ufw allow ssh
 
 # 使用者&權限
 
+建立使用者（依提示設定密碼及基本資料）
+```sh
+sudo adduser <username>
+```
+若要授予 sudo 權限，將使用者加入 sudo 群組
+```sh
+sudo usermod -aG sudo <username>
+```
+
 顯示所有使用者
 ```sh
 awk -F: '$3>=1000 && $1!="nobody" {print $1, $3}' /etc/passwd
@@ -31,6 +41,27 @@ awk -F: '$3>=1000 && $1!="nobody" {print $1, $3}' /etc/passwd
 刪除使用者
 ```sh
 sudo userdel -r <username>
+```
+
+# SSH 金鑰登入
+
+以下指令在用來連線的本機電腦執行。產生 ed25519 金鑰，依提示選擇儲存位置並設定密碼（可留空）
+```sh
+ssh-keygen -t ed25519 -C "your_email@example.com"
+```
+預設會產生 `~/.ssh/id_ed25519` 私鑰及 `~/.ssh/id_ed25519.pub` 公鑰。請勿分享私鑰，只將公鑰安裝到遠端主機。
+
+使用 `ssh-copy-id` 將公鑰複製到遠端使用者帳號（第一次連線時需輸入該帳號密碼）
+```sh
+ssh-copy-id -i ~/.ssh/id_ed25519.pub <username>@<server_ip>
+```
+若 SSH 使用非預設 port，可用 `-p` 指定
+```sh
+ssh-copy-id -i ~/.ssh/id_ed25519.pub -p <port> <username>@<server_ip>
+```
+完成後測試金鑰登入
+```sh
+ssh <username>@<server_ip>
 ```
 
 # 修改主機名稱
